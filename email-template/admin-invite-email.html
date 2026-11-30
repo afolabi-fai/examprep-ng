@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ExamPrep NG - Admin Invitation</title>
+  <link rel="stylesheet" href="./email-style.css" />
+</head>
+<body>
+  <main class="email-wrapper">
+    <header class="email-header">
+      <img src="../Asset/Image-1.png" alt="ExamPrep NG" class="email-logo" />
+      <p class="email-tagline">Learn. Practice. Excel.</p>
+    </header>
+
+    <section class="email-body">
+      <h1 class="email-greeting">Hello,</h1>
+      <p class="email-lead">
+        You have been invited to join <strong>ExamPrep NG</strong> as an Administrator by the Super Admin
+      </p>
+
+      <div class="invite-code-card">
+        <div class="invite-shield-icon" aria-hidden="true">
+          <svg width="36" height="36" viewBox="0 0 24 24" fill="#0d5ce5">
+            <path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3zm3.09 13.5L12 13.64 8.91 15.5l.82-3.52-2.73-2.36 3.6-.31L12 6l1.4 3.31 3.6.31-2.73 2.36.82 3.52z"/>
+          </svg>
+        </div>
+        <div class="invite-code-details">
+          <span class="invite-code-label">Your invite code:</span>
+          <strong class="invite-code-value otp-code">EPNG-ADM-2026</strong>
+        </div>
+      </div>
+
+      <p class="email-instruction">
+        Click the button below to accept your invitation and set up your admin account
+      </p>
+
+      <a href="../admin-screens/admin-login.html" class="email-cta-btn">Accept Invitation</a>
+
+      <div class="email-signoff">
+        <p>Best regards,</p>
+        <p>The ExamPrep NG Team</p>
+      </div>
+    </section>
+
+    <footer class="email-footer">
+      <a href="#facebook" aria-label="Facebook" class="social-icon">f</a>
+      <a href="#x" aria-label="X" class="social-icon">𝕏</a>
+      <a href="#youtube" aria-label="YouTube" class="social-icon">▶</a>
+      <a href="#telegram" aria-label="Telegram" class="social-icon">✈</a>
+    </footer>
+  </main>
+
+  <script src="./email-script.js"></script>
+</body>
+</html>

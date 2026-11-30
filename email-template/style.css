@@ -1,0 +1,433 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background-color: #e5e7eb;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  display: flex;
+  justify-content: center;
+  min-height: 100vh;
+}
+
+.email-shell {
+  width: 390px;
+  min-height: 844px;
+  background-color: #ffffff;
+  color: #0b2240;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* Status Bar */
+.email-status-bar {
+  background-color: #061b54;
+  color: #ffffff;
+  height: 36px;
+  padding: 10px 16px 6px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.status-icons {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.signal-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 10px;
+}
+
+.signal-bars i {
+  display: block;
+  width: 3px;
+  background-color: #ffffff;
+  border-radius: 1px;
+}
+
+.signal-bars i:nth-child(1) { height: 4px; }
+.signal-bars i:nth-child(2) { height: 6px; }
+.signal-bars i:nth-child(3) { height: 8px; }
+.signal-bars i:nth-child(4) { height: 10px; }
+
+.wifi-icon {
+  width: 14px;
+  height: 11px;
+}
+
+.battery-text {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.battery-icon {
+  width: 22px;
+  height: 11px;
+  border: 1px solid #ffffff;
+  border-radius: 3px;
+  padding: 1px;
+  display: flex;
+  align-items: center;
+}
+
+.battery-icon i {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background-color: #ffffff;
+  border-radius: 1px;
+}
+
+/* Hero Banner */
+.email-hero {
+  position: relative;
+  background: radial-gradient(circle at 50% 25%, #0d3b9e 0%, #061c5c 68%, #041342 100%);
+  padding: 8px 20px 34px 20px;
+  text-align: center;
+  overflow: hidden;
+}
+
+.hero-wave {
+  position: absolute;
+  bottom: -28px;
+  height: 62px;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.hero-wave-left {
+  left: -30px;
+  width: 260px;
+  background: linear-gradient(90deg, #1677ff 0%, #0d52d6 100%);
+  transform: rotate(-4deg);
+}
+
+.hero-wave-right {
+  right: -30px;
+  width: 250px;
+  background: linear-gradient(90deg, #0b46be 0%, #1d7dfa 100%);
+  transform: rotate(5deg);
+}
+
+.hero-content {
+  position: relative;
+  z-index: 2;
+}
+
+.hero-cap {
+  width: 108px;
+  height: 68px;
+  margin: 0 auto 4px auto;
+}
+
+.hero-cap svg {
+  width: 100%;
+  height: 100%;
+}
+
+.hero-title {
+  font-size: 40px;
+  font-weight: 800;
+  line-height: 46px;
+  letter-spacing: -0.5px;
+  margin-bottom: 4px;
+}
+
+.title-white {
+  color: #ffffff;
+}
+
+.title-blue {
+  color: #1e88ff;
+}
+
+.hero-tagline {
+  color: #ffffff;
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 24px;
+}
+
+/* Email Content */
+.email-body {
+  padding: 30px 20px 24px 20px;
+  flex: 1;
+}
+
+.greeting {
+  font-size: 26px;
+  font-weight: 800;
+  color: #0b2240;
+  line-height: 32px;
+  margin-bottom: 12px;
+}
+
+.intro-copy {
+  font-size: 19px;
+  font-weight: 700;
+  color: #0b2240;
+  line-height: 26px;
+  margin-bottom: 30px;
+}
+
+.code-label {
+  font-size: 19px;
+  font-weight: 700;
+  color: #0b2240;
+  line-height: 26px;
+  margin-bottom: 16px;
+}
+
+.code-box {
+  width: 100%;
+  background-color: #dce9f9;
+  border: 1px solid #9cb8dc;
+  border-radius: 12px;
+  padding: 20px 16px;
+  text-align: center;
+  margin-bottom: 14px;
+}
+
+.code-value {
+  font-size: 27px;
+  font-weight: 800;
+  color: #0b2240;
+  letter-spacing: 1px;
+  line-height: 32px;
+}
+
+.expiry-note {
+  text-align: center;
+  font-size: 16px;
+  font-weight: 700;
+  color: #0b2240;
+  line-height: 22px;
+  margin-bottom: 28px;
+}
+
+.ignore-note {
+  text-align: center;
+  font-size: 17px;
+  font-weight: 700;
+  color: #0b2240;
+  line-height: 24px;
+  margin-bottom: 72px;
+}
+
+.signoff {
+  font-size: 17px;
+  font-weight: 700;
+  color: #0b2240;
+  line-height: 24px;
+}
+
+/* Footer */
+.email-footer {
+  padding: 12px 20px 28px 20px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 24px;
+}
+
+.social-link {
+  width: 24px;
+  height: 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}
+
+.social-link svg {
+  width: 22px;
+  height: 22px;
+}
+
+/* Password Reset Email Additions */
+.reset-intro {
+  margin-bottom: 34px;
+}
+
+.email-cta-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 58px;
+  background-color: #0e63d6;
+  color: #ffffff;
+  font-size: 20px;
+  font-weight: 700;
+  text-decoration: none;
+  border-radius: 14px;
+  margin-bottom: 24px;
+}
+
+.reset-expiry {
+  font-size: 17px;
+  margin-bottom: 30px;
+}
+
+.reset-ignore {
+  margin-bottom: 84px;
+}
+
+/* Password Reset Successful Email Additions */
+.reset-success-body {
+  padding: 20px 20px 16px 20px;
+}
+
+.success-badge {
+  width: 84px;
+  height: 84px;
+  margin: 0 auto 14px auto;
+}
+
+.success-badge svg {
+  width: 100%;
+  height: 100%;
+}
+
+.success-title {
+  text-align: center;
+  font-size: 28px;
+  font-weight: 800;
+  color: #0b2240;
+  line-height: 36px;
+  margin-bottom: 8px;
+}
+
+.success-subtitle {
+  text-align: center;
+  font-size: 18px;
+  font-weight: 700;
+  color: #0b2240;
+  line-height: 25px;
+  margin-bottom: 18px;
+}
+
+.info-notice-box {
+  width: 100%;
+  background-color: #eef4fb;
+  border: 1px solid #9cb8dc;
+  border-radius: 14px;
+  padding: 18px 18px;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  margin-bottom: 24px;
+}
+
+.notice-lock-icon {
+  width: 28px;
+  height: 32px;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.notice-lock-icon svg {
+  width: 100%;
+  height: 100%;
+}
+
+.notice-text {
+  font-size: 18px;
+  font-weight: 700;
+  color: #0b2240;
+  line-height: 25px;
+}
+
+.success-cta-btn {
+  margin-bottom: 28px;
+}
+
+.success-signoff {
+  margin-bottom: 0;
+}
+
+.success-footer {
+  padding: 8px 20px 20px 20px;
+}
+
+/* Assignment Reviewed Email Additions */
+.assignment-copy {
+  font-size: 19px;
+  font-weight: 500;
+  color: #0b2240;
+  line-height: 28px;
+  margin-bottom: 24px;
+}
+
+.assignment-title {
+  font-weight: 800;
+  color: #0b2240;
+}
+
+.review-status-card {
+  width: 100%;
+  background-color: #d6ead7;
+  border: 1px solid #88bc8b;
+  border-radius: 14px;
+  padding: 20px 18px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 32px;
+}
+
+.review-check-badge {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+}
+
+.review-check-badge svg {
+  width: 100%;
+  height: 100%;
+}
+
+.review-status-details {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.review-status-text {
+  font-size: 18px;
+  font-weight: 800;
+  color: #3f8f46;
+  line-height: 24px;
+}
+
+.review-feedback-text {
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 24px;
+}
+
+.feedback-label {
+  color: #0b2240;
+}
+
+.feedback-value {
+  color: #f97316;
+}
+
+.review-cta-btn {
+  margin-bottom: 58px;
+}
+
+.review-signoff {
+  margin-bottom: 0;
+}

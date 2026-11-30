@@ -1,6 +1,8 @@
 document.addEventListener("DOMContentLoaded", () => {
-  // 1. Click-to-Copy OTP / Verification Code in Registration Email
-  const codeBoxes = document.querySelectorAll(".otp-code, .verification-code, .code-box");
+  // 1. Click-to-Copy OTP / Verification / Admin Invite Code
+  const codeBoxes = document.querySelectorAll(
+    ".otp-code, .verification-code, .code-box, .invite-code-value"
+  );
   codeBoxes.forEach((box) => {
     box.style.cursor = "pointer";
     box.title = "Click to copy code";
@@ -14,12 +16,23 @@ document.addEventListener("DOMContentLoaded", () => {
           box.textContent = original;
         }, 1500);
       } catch {
-        alert(`Verification Code: ${codeText}`);
+        alert(`Code: ${codeText}`);
       }
     });
   });
 
-  // 2. Interactive CTA Buttons inside Email Templates (Browser Preview)
+  // 2. Accept Admin Invitation Button (Saves invite code before opening Admin Login)
+  const acceptInviteBtn = document.querySelector(".email-cta-btn");
+  if (acceptInviteBtn) {
+    acceptInviteBtn.addEventListener("click", () => {
+      const inviteCodeEl = document.querySelector(".invite-code-value");
+      if (inviteCodeEl) {
+        localStorage.setItem("examprep_admin_invite_code", inviteCodeEl.textContent.trim());
+      }
+    });
+  }
+
+  // 3. Interactive CTA Buttons inside Other Email Templates (Browser Preview)
   document.querySelectorAll(".email-btn, .cta-btn, a[href='#']").forEach((btn) => {
     btn.addEventListener("click", (e) => {
       const href = btn.getAttribute("href");
@@ -33,6 +46,18 @@ document.addEventListener("DOMContentLoaded", () => {
         } else {
           window.location.href = "../index.html";
         }
+      }
+    });
+  });
+
+  // 4. Footer Social Icons Preview Notice
+  document.querySelectorAll(".email-footer a, .social-icon").forEach((icon) => {
+    icon.addEventListener("click", (e) => {
+      const href = icon.getAttribute("href");
+      if (href && href.startsWith("#")) {
+        e.preventDefault();
+        const platform = icon.getAttribute("aria-label") || "Social";
+        alert(`Opening ExamPrep NG on ${platform}`);
       }
     });
   });

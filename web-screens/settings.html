@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Settings - ExamPrep NG</title>
+  <link rel="stylesheet" href="./web-style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <img src="./Asset/examprep-logo.png" alt="ExamPrep NG" class="logo" />
+      <nav class="nav-list">
+        <a href="./dashboard.html" class="nav-link">Dashboard</a>
+        <a href="./subjects.html" class="nav-link">Practice</a>
+        <a href="./study-plan.html" class="nav-link">Study Plan</a>
+        <a href="./profile.html" class="nav-link">Profile</a>
+        <a href="./settings.html" class="nav-link active">Settings</a>
+        <a href="./focus-mode.html" class="nav-link">Focus Mode</a>
+        <a href="./login.html" class="nav-link">Logout</a>
+      </nav>
+    </aside>
+    <main class="main-area">
+      <h1 style="font-size: 28px; margin-bottom: 20px;">Settings</h1>
+      <section class="card" style="max-width: 640px; margin-bottom: 20px;">
+        <h2 style="font-size: 18px; margin-bottom: 16px;">Account details</h2>
+        <div style="display: grid; gap: 14px;">
+          <div><p style="font-size: 13px; color: #64748b;">Full name</p><p id="settings-name" style="font-weight: 700;">Not set</p></div>
+          <div><p style="font-size: 13px; color: #64748b;">Email</p><p id="settings-email" style="font-weight: 700;">Not set</p></div>
+          <div><p style="font-size: 13px; color: #64748b;">Role</p><p id="settings-role" style="font-weight: 700; text-transform: capitalize;">Not set</p></div>
+          <div><p style="font-size: 13px; color: #64748b;">Phone</p><p id="settings-phone" style="font-weight: 700;">Not set</p></div>
+        </div>
+      </section>
+      <form id="settings-form" class="card" style="max-width: 640px;">
+        <h2 style="font-size: 18px; margin-bottom: 16px;">Study preferences</h2>
+        <label style="display: flex; align-items: center; gap: 10px; font-weight: 600;">
+          <input id="study-reminders" type="checkbox" />
+          Enable study reminders on this device
+        </label>
+        <button type="submit" class="btn btn-blue" style="margin-top: 20px;">Save Settings</button>
+        <p id="settings-saved" role="status" style="font-size: 13px; color: #16a34a; margin-top: 12px;"></p>
+      </form>
+    </main>
+  </div>
+  <script src="./web-script.js"></script>
+</body>
+</html>

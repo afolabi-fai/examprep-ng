@@ -58,6 +58,7 @@ async function apiRequest(endpoint, method = "GET", body = null) {
       message = result.error.message;
     }
     const err = new Error(message);
+    err.status = response.status;
     if (result.error && result.error.code) {
       err.code = result.error.code;
     }
@@ -78,20 +79,102 @@ function redirectByRole(role) {
   }
 }
 
+function getLocalStudyMetrics() {
+  let saved = {};
+  const stored = localStorage.getItem("examprep_study_metrics");
+  if (stored) {
+    try {
+      saved = JSON.parse(stored);
+    } catch (err) {
+      console.warn("Could not read saved study metrics.", err);
+    }
+  }
+  if (!saved || typeof saved !== "object") saved = {};
+
+  return {
+    studySeconds: Number.isFinite(Number(saved.studySeconds)) ? Number(saved.studySeconds) : 0,
+    correctAnswers: Number.isFinite(Number(saved.correctAnswers)) ? Number(saved.correctAnswers) : 0,
+    totalQuestionsAnswered: Number.isFinite(Number(saved.totalQuestionsAnswered)) ? Number(saved.totalQuestionsAnswered) : 0
+  };
+}
+
+function recordLocalStudyMetrics(durationSeconds, correctAnswers, totalQuestionsAnswered) {
+  const metrics = getLocalStudyMetrics();
+  metrics.studySeconds = metrics.studySeconds + Math.max(0, Math.floor(durationSeconds));
+  metrics.correctAnswers = metrics.correctAnswers + Math.max(0, correctAnswers);
+  metrics.totalQuestionsAnswered = metrics.totalQuestionsAnswered + Math.max(0, totalQuestionsAnswered);
+  localStorage.setItem("examprep_study_metrics", JSON.stringify(metrics));
+}
+
 document.addEventListener("DOMContentLoaded", function () {
   const token = localStorage.getItem("examprep_token");
 
-  // Fix sidebar links that pointed up a folder
-  const allLinks = document.querySelectorAll(".nav-list a");
-  allLinks.forEach(function (link) {
-    const href = link.getAttribute("href");
-    if (href === "../bookmarks.html") {
-      link.setAttribute("href", "./bookmarks.html");
-    }
-    if (href === "../focused-mode-settings.html") {
-      link.setAttribute("href", "./focus-mode.html");
-    }
+  const localMetrics = getLocalStudyMetrics();
+  const studyHours = Math.floor(localMetrics.studySeconds / 3600);
+  const studyMinutes = Math.floor((localMetrics.studySeconds % 3600) / 60);
+  const accuracyRate = localMetrics.totalQuestionsAnswered > 0
+    ? Math.round((localMetrics.correctAnswers / localMetrics.totalQuestionsAnswered) * 100)
+    : 0;
+  document.querySelectorAll("[data-study-time]").forEach(function (element) {
+    element.textContent = studyHours + "h " + studyMinutes + "m";
   });
+  document.querySelectorAll("[data-accuracy-rate]").forEach(function (element) {
+    element.textContent = accuracyRate + "%";
+  });
+
+  const profileName = document.getElementById("profile-name");
+  const profileEmail = document.getElementById("profile-email");
+  const profileRole = document.getElementById("profile-role");
+  const profilePhone = document.getElementById("profile-phone");
+  const settingsName = document.getElementById("settings-name");
+  const settingsEmail = document.getElementById("settings-email");
+  const settingsRole = document.getElementById("settings-role");
+  const settingsPhone = document.getElementById("settings-phone");
+  const localUserData = localStorage.getItem("examprep_user_data");
+  let userData = {};
+  if (localUserData) {
+    try {
+      userData = JSON.parse(localUserData);
+    } catch (err) {
+      console.warn("Could not read saved user profile.", err);
+    }
+  }
+  if (!userData || typeof userData !== "object") userData = {};
+  const userName = userData.full_name || localStorage.getItem("examprep_user") || "Not set";
+  const userEmail = userData.email || "Not set";
+  const userRole = userData.role || "Not set";
+  const userPhone = userData.phone || "Not set";
+  if (profileName) profileName.textContent = userName;
+  if (profileEmail) profileEmail.textContent = userEmail;
+  if (profileRole) profileRole.textContent = userRole;
+  if (profilePhone) profilePhone.textContent = userPhone;
+  if (settingsName) settingsName.textContent = userName;
+  if (settingsEmail) settingsEmail.textContent = userEmail;
+  if (settingsRole) settingsRole.textContent = userRole;
+  if (settingsPhone) settingsPhone.textContent = userPhone;
+
+  const settingsForm = document.getElementById("settings-form");
+  const reminderToggle = document.getElementById("study-reminders");
+  if (reminderToggle) {
+    let savedSettings = {};
+    try {
+      savedSettings = JSON.parse(localStorage.getItem("examprep_local_settings") || "{}");
+    } catch (err) {
+      console.warn("Could not read saved settings.", err);
+    }
+    if (!savedSettings || typeof savedSettings !== "object") savedSettings = {};
+    reminderToggle.checked = savedSettings.studyReminders === true;
+  }
+  if (settingsForm && reminderToggle) {
+    settingsForm.addEventListener("submit", function (e) {
+      e.preventDefault();
+      localStorage.setItem("examprep_local_settings", JSON.stringify({
+        studyReminders: reminderToggle.checked
+      }));
+      const savedNotice = document.getElementById("settings-saved");
+      if (savedNotice) savedNotice.textContent = "Your local settings have been saved.";
+    });
+  }
 
   // =========================================================
   // 1. SIGN UP PAGE (signup.html) -> POST /auth/register
@@ -567,6 +650,42 @@ document.addEventListener("DOMContentLoaded", function () {
   // 7. PRACTICE QUIZ PAGE (practice.html) -> POST /sessions
   // =========================================================
   const quizOptionsEl = document.getElementById("quiz-options");
+  const practiceTimerEl = document.getElementById("practice-timer");
+  let quizCountdownId = null;
+  let quizStartedAt = null;
+  let quizTimeRemaining = 0;
+
+  function stopPracticeTimer() {
+    if (quizCountdownId) {
+      clearInterval(quizCountdownId);
+      quizCountdownId = null;
+    }
+  }
+
+  function startPracticeTimer(durationSeconds, onExpire) {
+    stopPracticeTimer();
+    quizTimeRemaining = durationSeconds;
+    quizStartedAt = Date.now();
+
+    function renderTimer() {
+      const minutes = String(Math.floor(quizTimeRemaining / 60)).padStart(2, "0");
+      const seconds = String(quizTimeRemaining % 60).padStart(2, "0");
+      if (practiceTimerEl) practiceTimerEl.textContent = "⏱ " + minutes + ":" + seconds;
+    }
+
+    renderTimer();
+    quizCountdownId = setInterval(function () {
+      quizTimeRemaining = Math.max(0, quizTimeRemaining - 1);
+      renderTimer();
+      if (quizTimeRemaining === 0) {
+        stopPracticeTimer();
+        if (onExpire) onExpire();
+      }
+    }, 1000);
+  }
+
+  window.addEventListener("beforeunload", stopPracticeTimer);
+
   if (token && quizOptionsEl) {
     const params = new URLSearchParams(window.location.search);
     let subjectId = params.get("subject_id");
@@ -583,6 +702,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
     let activeSession = null;
     let currentIndex = 0;
+    let configuredDurationSeconds = 15 * 60;
+    let submittingQuiz = false;
 
     if (questionHeading) {
       questionHeading.textContent = "Loading " + (subjectName || "practice") + " questions...";
@@ -697,6 +818,12 @@ document.addEventListener("DOMContentLoaded", function () {
         if (!examId && exams.length > 0) {
           examId = exams[0]._id;
         }
+        const selectedExam = exams.find(function (exam) {
+          return exam._id === examId;
+        });
+        if (mode === "cbt" && selectedExam && selectedExam.cbt_duration_minutes > 0) {
+          configuredDurationSeconds = selectedExam.cbt_duration_minutes * 60;
+        }
 
         const subRes = await apiRequest("/subjects");
         const subjects = subRes.data || [];
@@ -741,6 +868,7 @@ document.addEventListener("DOMContentLoaded", function () {
           activeSession = sessionRes.data.session;
           if (activeSession.questions && activeSession.questions.length > 0) {
             renderQuestion();
+            startPracticeTimer(configuredDurationSeconds, submitQuiz);
           } else if (questionHeading) {
             questionHeading.textContent = "No questions uploaded yet for " + (subjectName || "this subject") + ".";
           }
@@ -749,6 +877,36 @@ document.addEventListener("DOMContentLoaded", function () {
         if (questionHeading) {
           questionHeading.textContent = "Could not load " + (subjectName || "subject") + ": " + err.message;
         }
+      }
+    }
+
+    async function submitQuiz() {
+      if (!activeSession || submittingQuiz) return;
+      submittingQuiz = true;
+      stopPracticeTimer();
+      const durationSeconds = quizStartedAt
+        ? Math.max(0, Math.floor((Date.now() - quizStartedAt) / 1000))
+        : 0;
+
+      try {
+        const subRes = await apiRequest("/sessions/" + activeSession._id + "/submit", "POST");
+        const result = subRes.data && subRes.data.result ? subRes.data.result : {};
+        const answeredCount = activeSession.questions.filter(function (question) {
+          return Boolean(question.selected_option);
+        }).length;
+        const correctCount = typeof result.correct === "number"
+          ? result.correct
+          : activeSession.questions.filter(function (question) {
+            return question.selected_option && question.is_correct;
+          }).length;
+
+        result.duration_seconds = durationSeconds;
+        localStorage.setItem("examprep_last_result", JSON.stringify(result));
+        recordLocalStudyMetrics(durationSeconds, correctCount, answeredCount);
+        window.location.href = "./quiz-result.html";
+      } catch (err) {
+        submittingQuiz = false;
+        alert(err.message);
       }
     }
 
@@ -763,13 +921,7 @@ document.addEventListener("DOMContentLoaded", function () {
           currentIndex = currentIndex + 1;
           renderQuestion();
         } else {
-          try {
-            const subRes = await apiRequest("/sessions/" + activeSession._id + "/submit", "POST");
-            localStorage.setItem("examprep_last_result", JSON.stringify(subRes.data.result));
-            window.location.href = "./quiz-result.html";
-          } catch (err) {
-            alert(err.message);
-          }
+          await submitQuiz();
         }
       });
     }
@@ -780,6 +932,31 @@ document.addEventListener("DOMContentLoaded", function () {
     const quizOpts = document.querySelectorAll(".quiz-opt");
     const feedbackPanel = document.getElementById("feedback-panel");
     const feedbackTitle = document.getElementById("feedback-title");
+    const staticNextLink = document.querySelector('main a[href="./quiz-result.html"]');
+    let staticAnswered = false;
+    let staticCorrect = false;
+
+    function submitStaticQuiz() {
+      stopPracticeTimer();
+      const durationSeconds = quizStartedAt
+        ? Math.max(0, Math.floor((Date.now() - quizStartedAt) / 1000))
+        : 0;
+      const correctCount = staticAnswered && staticCorrect ? 1 : 0;
+      const wrongCount = staticAnswered && !staticCorrect ? 1 : 0;
+      recordLocalStudyMetrics(durationSeconds, correctCount, staticAnswered ? 1 : 0);
+      localStorage.setItem("examprep_last_result", JSON.stringify({
+        percentage: staticAnswered && staticCorrect ? 100 : 0,
+        correct: correctCount,
+        wrong: wrongCount,
+        skipped: staticAnswered ? 0 : 1,
+        duration_seconds: durationSeconds
+      }));
+      window.location.href = "./quiz-result.html";
+    }
+
+    if (quizOpts.length > 0) {
+      startPracticeTimer(15 * 60, submitStaticQuiz);
+    }
 
     quizOpts.forEach(function (btn) {
       btn.addEventListener("click", function () {
@@ -787,6 +964,8 @@ document.addEventListener("DOMContentLoaded", function () {
           b.style.background = "#fff";
         });
         const ok = btn.dataset.correct === "true";
+        staticAnswered = true;
+        staticCorrect = ok;
         btn.style.background = ok ? "#dcfce7" : "#dbeafe";
 
         if (feedbackPanel && feedbackTitle) {
@@ -797,6 +976,13 @@ document.addEventListener("DOMContentLoaded", function () {
         }
       });
     });
+
+    if (staticNextLink) {
+      staticNextLink.addEventListener("click", function (e) {
+        e.preventDefault();
+        submitStaticQuiz();
+      });
+    }
   }
 
   const pauseBtn = document.getElementById("pause-btn");
@@ -833,7 +1019,12 @@ document.addEventListener("DOMContentLoaded", function () {
     const pills = document.querySelectorAll("main span.card");
     if (pills[0]) pills[0].textContent = "Correct: " + (savedResult.correct || 0);
     if (pills[1]) pills[1].textContent = "Incorrect: " + (savedResult.wrong || 0);
-    if (pills[2]) pills[2].textContent = "Skipped: " + (savedResult.skipped || 0);
+    if (pills[2]) {
+      const duration = savedResult.duration_seconds || 0;
+      const minutes = Math.floor(duration / 60);
+      const seconds = duration % 60;
+      pills[2].textContent = "Time: " + minutes + "m " + seconds + "s";
+    }
   }
 
   // =========================================================
@@ -867,7 +1058,6 @@ document.addEventListener("DOMContentLoaded", function () {
           }
         } else {
           if (topCardValues[0]) topCardValues[0].textContent = "0%";
-          if (topCardValues[2]) topCardValues[2].textContent = "0m";
         }
       })
       .catch(function () {});
@@ -1038,7 +1228,52 @@ document.addEventListener("DOMContentLoaded", function () {
     const heading = document.querySelector("main h1");
     const statValues = document.querySelectorAll("main .grid-4 article p:first-of-type");
     const createClassBtn = document.querySelector('main a[href="./submissions.html"]');
-    const classListBox = document.querySelector("main > section:last-of-type");
+    const classListBox = document.getElementById("teacher-class-list");
+    const previewBanner = document.getElementById("class-preview-banner");
+    let backendClasses = [];
+    let previewClasses = [];
+
+    try {
+      previewClasses = JSON.parse(localStorage.getItem("examprep_teacher_preview_classes") || "[]");
+      if (!Array.isArray(previewClasses)) previewClasses = [];
+    } catch (err) {
+      console.warn("Could not read teacher preview classes.", err);
+    }
+
+    function renderTeacherClasses() {
+      const classes = backendClasses.concat(previewClasses);
+      if (previewBanner) previewBanner.hidden = previewClasses.length === 0;
+      if (statValues[0]) statValues[0].textContent = classes.length;
+
+      let totalStudents = 0;
+      classes.forEach(function (item) {
+        totalStudents = totalStudents + (item.student_count || 0);
+      });
+      if (statValues[1]) statValues[1].textContent = totalStudents;
+      if (!classListBox || classes.length === 0) return;
+
+      let html = "";
+      classes.forEach(function (item) {
+        const subName = item.subject ? item.subject.name : "General";
+        const isPreview = item.preview_mode === true;
+        const resultsAction = isPreview
+          ? '<span style="font-size: 13px; color: #854d0e; font-weight: 700;">Preview class</span>'
+          : '<a href="./submissions.html?class_id=' + item._id + '" style="font-size: 13px; color: #0066eb; font-weight: 700; text-decoration: none;">View Results →</a>';
+        html =
+          html +
+          '<article class="card" style="display: flex; justify-content: space-between; align-items: center;">' +
+          '<div style="display: flex; align-items: center; gap: 14px;">' +
+          '<span style="width: 36px; height: 36px; border-radius: 50%; background: #dbeafe; color: #0066eb; display: grid; place-items: center; font-weight: 700;">🏫</span>' +
+          "<div>" +
+          '<p style="font-weight: 700;">' + item.name + " (" + subName + ")</p>" +
+          '<p style="font-size: 12px; color: #64748b;">Join Code: <strong>' + (item.join_code || "—") + "</strong> • " + (item.student_count || 0) + " students</p>" +
+          "</div>" +
+          "</div>" +
+          resultsAction +
+          "</article>";
+      });
+      classListBox.innerHTML = html;
+    }
 
     apiRequest("/users/me")
       .then(function (res) {
@@ -1050,36 +1285,13 @@ document.addEventListener("DOMContentLoaded", function () {
 
     apiRequest("/classes")
       .then(function (res) {
-        const classes = res.data || [];
-        if (statValues[0]) statValues[0].textContent = classes.length;
-
-        let totalStudents = 0;
-        classes.forEach(function (c) {
-          totalStudents = totalStudents + (c.student_count || 0);
-        });
-        if (statValues[1]) statValues[1].textContent = totalStudents;
-
-        if (classes.length > 0 && classListBox) {
-          let html = "";
-          classes.forEach(function (c) {
-            const subName = c.subject ? c.subject.name : "General";
-            html =
-              html +
-              '<article class="card" style="display: flex; justify-content: space-between; align-items: center;">' +
-              '<div style="display: flex; align-items: center; gap: 14px;">' +
-              '<span style="width: 36px; height: 36px; border-radius: 50%; background: #dbeafe; color: #0066eb; display: grid; place-items: center; font-weight: 700;">🏫</span>' +
-              "<div>" +
-              '<p style="font-weight: 700;">' + c.name + " (" + subName + ")</p>" +
-              '<p style="font-size: 12px; color: #64748b;">Join Code: <strong>' + (c.join_code || "—") + "</strong> • " + (c.student_count || 0) + " students</p>" +
-              "</div>" +
-              "</div>" +
-              '<a href="./submissions.html?class_id=' + c._id + '" style="font-size: 13px; color: #0066eb; font-weight: 700; text-decoration: none;">View Results →</a>' +
-              "</article>";
-          });
-          classListBox.innerHTML = html;
-        }
+        backendClasses = res.data || [];
+        renderTeacherClasses();
       })
-      .catch(function () {});
+      .catch(function (err) {
+        renderTeacherClasses();
+        console.warn("Could not load teacher classes.", err.message);
+      });
 
     if (createClassBtn) {
       createClassBtn.textContent = "Create Class +";
@@ -1096,12 +1308,33 @@ document.addEventListener("DOMContentLoaded", function () {
             return;
           }
 
-          const created = await apiRequest("/classes", "POST", {
-            name: className.trim(),
-            subject_id: subjects[0]._id
-          });
+          let created;
+          try {
+            created = await apiRequest("/classes", "POST", {
+              name: className.trim(),
+              subject_id: subjects[0]._id
+            });
+          } catch (err) {
+            if (err.status !== 403 && err.name !== "TypeError") throw err;
+
+            const joinCode = "EXAM-" + String(Math.floor(Math.random() * 1000)).padStart(3, "0");
+            const previewClass = {
+              _id: "preview-" + Date.now(),
+              name: className.trim(),
+              subject: { name: subjects[0].name || "General" },
+              join_code: joinCode,
+              student_count: 0,
+              preview_mode: true
+            };
+            previewClasses.push(previewClass);
+            localStorage.setItem("examprep_teacher_preview_classes", JSON.stringify(previewClasses));
+            renderTeacherClasses();
+            return;
+          }
+
+          backendClasses.push(created.data);
+          renderTeacherClasses();
           alert("Class created! Share join code: " + created.data.join_code);
-          window.location.reload();
         } catch (err) {
           alert(err.message);
         }

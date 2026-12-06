@@ -10,7 +10,7 @@
   <main class="auth-split">
     <section class="brand-pane">
         <div class="hero-art">
-            <img src="./Asset/image 2.png" alt="Students studying" />
+            <img src="./Asset/examprep-logo.png" alt="Students studying" />
         </div>
     </section>
 
@@ -33,6 +33,14 @@
             <input type="password" name="password" placeholder="Password" minlength="8" required />
           </label>
           <p style="font-size: 13px; color: #0066eb; margin-bottom: 18px;">Must be at least 8 characters</p>
+          <div style="margin-bottom: 14px;">
+            <label style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px;">I am signing up as a:</label>
+            <select name="role" style="width: 100%; padding: 12px; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 14px; background: #fff;">
+              <option value="student">Student</option>
+              <option value="teacher">Teacher</option>
+              <option value="admin">Admin</option>
+            </select>
+          </div>
           <button type="submit" class="btn btn-blue">Create Account</button>
           <p style="text-align: center; font-size: 14px; margin-top: 16px;">
             I already have an account? <a href="./login.html" style="color: #0066eb; font-weight: 700;">Log in</a>

@@ -1,3 +1,32 @@
+// Auto-redirect logged-in users to their role's dashboard
+let userDataText = localStorage.getItem("examprep_user_data") || "{}";
+let savedUser = {};
+if (userDataText.startsWith("{")) {
+  savedUser = JSON.parse(userDataText);
+}
+
+let currentPage = window.location.pathname;
+
+if (savedUser.role === "teacher" && currentPage.includes("dashboard.html") && !currentPage.includes("teacher-dashboard.html")) {
+  window.location.href = "teacher-dashboard.html";
+} else if (savedUser.role === "admin" && currentPage.includes("dashboard.html") && !currentPage.includes("admin-dashboard.html")) {
+  window.location.href = "admin-dashboard.html";
+}
+
+// Replace student sidebar links with Teacher navigation when logged in as a teacher
+document.addEventListener("DOMContentLoaded", function () {
+  if (savedUser.role === "teacher") {
+    let navList = document.querySelector(".nav-list");
+    if (navList) {
+      navList.innerHTML = `
+        <a href="./teacher-dashboard.html" class="nav-link">Dashboard</a>
+        <a href="./submissions.html" class="nav-link">Class Submissions</a>
+        <a href="./analytics.html" class="nav-link">Student Analytics</a>
+        <a href="./login.html" class="nav-link">Logout</a>
+      `;
+    }
+  }
+});
 const API_BASE = "https://examprep-ng-api.onrender.com/api/v1";
 
 // Helper function to send requests to the backend API

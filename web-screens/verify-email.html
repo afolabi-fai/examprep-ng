@@ -31,12 +31,12 @@
             <input type="text" maxlength="1" inputmode="numeric" aria-label="Digit 6" required />
           </div>
 
-          <p style="font-size: 13px; color: #334155; margin-bottom: 22px;">
-            ⏱ If you haven't received the OTP please click on resend after 30s.
+          <p id="otp-countdown-message" style="font-size: 13px; color: #334155; margin-bottom: 22px;">
+            If you haven't received the OTP, you can resend it when the countdown ends.
           </p>
 
           <button type="submit" class="btn btn-navy" style="margin-bottom: 12px;">Verify Email</button>
-          <button type="button" id="resend-otp-btn" class="btn btn-outline">Resend (30 sec)</button>
+          <button type="button" id="resend-otp-btn" class="btn btn-outline" disabled>Resend OTP (00:59)</button>
         </form>
       </div>
     </section>

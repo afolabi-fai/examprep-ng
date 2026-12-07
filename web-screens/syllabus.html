@@ -1,126 +1,29 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Syllabus - ExamPrep NG</title>
-  <link rel="stylesheet" href="web-style.css">
-  <style>
-    .light-sidebar {
-      width: 240px;
-      background: #f8fafc;
-      border-right: 1px solid #e2e8f0;
-      padding: 24px 0;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-    }
-    .light-nav a {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 13px 24px;
-      color: #03154b;
-      font-weight: 600;
-      text-decoration: none;
-    }
-    .light-nav a.active {
-      background: linear-gradient(90deg, #bfdbfe, #93c5fd);
-      border-right: 4px solid #03154b;
-    }
-    .syllabus-stack {
-      max-width: 340px;
-      margin: 24px auto;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-    .syllabus-pill {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      background: #0066eb;
-      color: #fff;
-      padding: 13px 18px;
-      border-radius: 12px;
-      font-weight: 700;
-      text-decoration: none;
-      box-shadow: 0 3px 8px rgba(0, 102, 235, 0.18);
-    }
-    .syllabus-pill:hover { background: #0052bd; }
-    .pill-arrow {
-      width: 26px;
-      height: 26px;
-      border-radius: 50%;
-      background: rgba(255, 255, 255, 0.25);
-      display: grid;
-      place-items: center;
-      font-size: 13px;
-    }
-  </style>
+  <link rel="stylesheet" href="./web-style.css" />
 </head>
 <body>
   <div class="app-shell">
-    <aside class="light-sidebar">
-      <div>
-        <div style="padding: 0 24px 28px; font-weight: 800; font-size: 20px; color: #03154b;">
-          🎓 ExamPrep <span style="color: #0066eb;">NG</span>
-        </div>
-        <nav class="light-nav">
-          <a href="./dashboard.html" class="active">🏠 Home</a>
-          <a href="./syllabus.html">📋 Learn</a>
-          <a href="./practice.html">📝 Practice</a>
-          <a href="./profile.html">👤 Profile</a>
-        </nav>
-      </div>
-      <div style="padding: 0 20px;">
-        <a href="./manage-subscription.html" style="display:block; text-align:center; background:#facc15; color:#03154b; font-weight:800; padding:12px; border-radius:10px; text-decoration:none; box-shadow:0 3px 6px rgba(0,0,0,0.12);">
-          Go Premium
-        </a>
-      </div>
+    <aside class="sidebar">
+      <img src="./Asset/examprep-logo.png" alt="ExamPrep NG" class="logo" />
+      <nav class="nav-list"></nav>
     </aside>
-
     <main class="main-area">
-      <div style="display:flex; justify-content:space-between; align-items:flex-start;">
-        <div>
-          <h1 id="hello-heading" style="font-size: 32px; color: #03154b; margin: 0;">Hello, Ada!</h1>
-          <p style="font-weight: 700; color: #03154b; margin-top: 4px;">Keep going! You’re on track</p>
+      <h1 style="font-size: 30px; margin-bottom: 6px;">Syllabus</h1>
+      <p style="color: #475569; margin-bottom: 22px;">Choose a subject to explore topics, subtopics, and focused practice.</p>
+      <section class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px;">
+          <h2 style="font-size:19px;">Subjects</h2>
+          <input id="subject-search" type="search" placeholder="Search subjects..." aria-label="Search syllabus subjects" style="padding:9px 14px;border:1px solid #cbd5e1;border-radius:99px;" />
         </div>
-        <div style="display:flex; align-items:center; gap:12px;">
-          <input id="subject-search" type="search" placeholder="Search subjects..." style="padding:8px 14px; border-radius:99px; border:1px solid #cbd5e1; background:#e2e8f0;">
-          <a href="./analytics.html" aria-label="View analytics" style="text-decoration:none; font-size:18px;">🔔</a>
-          <a href="./settings.html" style="text-decoration:none; font-size:18px;">⚙️</a>
-        </div>
-      </div>
-
-      <div style="text-align:center; margin-top: 20px;">
-        <a href="./study-plan.html" style="color:#03154b; text-decoration:none; font-weight:600; font-size:14px;">← Study Plan</a>
-        <div style="font-size: 32px; margin-top: 12px;">📘</div>
-      </div>
-
-      <div id="syllabus-subject-list" class="syllabus-stack">
-        <a href="./practice.html?subject=mathematics" class="syllabus-pill subject-tile">
-          <span>📘 Mathematics</span><span class="pill-arrow">→</span>
-        </a>
-        <a href="./practice.html?subject=english" class="syllabus-pill subject-tile">
-          <span>📘 English Language</span><span class="pill-arrow">→</span>
-        </a>
-        <a href="./practice.html?subject=biology" class="syllabus-pill subject-tile">
-          <span>📘 Biology</span><span class="pill-arrow">→</span>
-        </a>
-        <a href="./practice.html?subject=chemistry" class="syllabus-pill subject-tile">
-          <span>📘 Chemistry</span><span class="pill-arrow">→</span>
-        </a>
-        <a href="./practice.html?subject=economics" class="syllabus-pill subject-tile">
-          <span>📘 Economics</span><span class="pill-arrow">→</span>
-        </a>
-        <a href="./practice.html?subject=government" class="syllabus-pill subject-tile">
-          <span>📘 Government</span><span class="pill-arrow">→</span>
-        </a>
-        <a href="./practice.html?subject=physics" class="syllabus-pill subject-tile">
-          <span>📘 Physics</span><span class="pill-arrow">→</span>
-        </a>
-      </div>
+        <div id="syllabus-subject-list" class="study-subject-list"></div>
+        <div id="syllabus-topics" class="study-topic-list" aria-live="polite"></div>
+        <article id="syllabus-notes" class="study-notes card" hidden></article>
+      </section>
     </main>
   </div>
   <script src="./web-script.js"></script>

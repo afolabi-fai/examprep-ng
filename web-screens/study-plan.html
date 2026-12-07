@@ -13,7 +13,10 @@
       <nav class="nav-list">
         <a href="./dashboard.html" class="nav-link">Dashboard</a>
         <a href="./subjects.html" class="nav-link">Practice</a>
+        <a href="./my-quizzes.html" class="nav-link">My Quizzes</a>
+        <a href="./analytics.html" class="nav-link">Analytics</a>
         <a href="./study-plan.html" class="nav-link active">Study Plan</a>
+        <a href="./bookmarks.html" class="nav-link">Bookmarks</a>
         <a href="./profile.html" class="nav-link">Profile</a>
         <a href="./settings.html" class="nav-link">Settings</a>
         <a href="./login.html" class="nav-link">Logout</a>
@@ -33,6 +36,13 @@
           <p style="color: #475569; margin-bottom: 18px;">Start a quiz and your completed study time and accuracy will be tracked locally.</p>
           <a href="./subjects.html" class="btn btn-outline">Choose a Subject</a>
         </article>
+      </section>
+      <section class="card study-plan-browser" style="margin-top: 24px;">
+        <h2 style="font-size: 19px; margin-bottom: 6px;">Explore subjects and topics</h2>
+        <p style="color: #64748b; margin-bottom: 16px;">Choose a subject, then select Learn to review topic notes and subtopics.</p>
+        <div id="study-plan-subjects" class="study-subject-list" aria-label="Subjects"></div>
+        <div id="study-plan-topics" class="study-topic-list" aria-live="polite"></div>
+        <article id="study-plan-notes" class="study-notes card" hidden></article>
       </section>
     </main>
   </div>

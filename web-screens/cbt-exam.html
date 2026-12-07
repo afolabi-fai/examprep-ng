@@ -25,7 +25,12 @@
 
     <main class="main-area">
       <a href="./dashboard.html" style="text-decoration: none; font-size: 22px; color: #03154b; display: inline-block; margin-bottom: 12px;">←</a>
-      <h1 style="font-size: 22px; margin-bottom: 24px;">CBT Exam</h1>
+      <header style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; gap: 12px;">
+        <h1 style="font-size: 22px;">CBT Exam</h1>
+        <button type="button" id="focus-mode-toggle" class="btn btn-outline" aria-pressed="false" style="width: auto; padding: 8px 18px; font-size: 14px;">Focus Mode: OFF</button>
+      </header>
+      <p class="focus-mode-note">Web Focus Mode hides distractions on this site and can enter fullscreen; it cannot lock other device apps.</p>
+      <p style="font-size:13px;color:#64748b;margin:-14px 0 20px;">During the exam, use the bookmark control in the question header to save a question for later.</p>
 
       <section class="grid-2" style="align-items: center;">
         <article class="card" style="background: #f1f5f9; border: none; padding: 36px 28px;">
@@ -35,7 +40,7 @@
             <li>🕒 Duration: 60 Minutes</li>
             <li>🕒 Passing Score: 50%</li>
           </ul>
-          <a href="./practice.html" class="btn btn-blue" style="max-width: 240px;">Start Exam →</a>
+          <a id="cbt-start-link" href="./practice.html?mode=cbt" class="btn btn-blue" style="max-width: 240px;">Start Exam →</a>
         </article>
 
         <div style="text-align: center;">

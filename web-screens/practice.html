@@ -24,16 +24,19 @@
     </aside>
 
     <main class="main-area">
-      <header class="card" style="display: flex; justify-content: space-between; align-items: center; padding: 14px 20px; margin-bottom: 32px;">
+      <header class="card session-header" style="display: flex; justify-content: space-between; align-items: center; padding: 14px 20px; margin-bottom: 32px;">
         <div style="display: flex; align-items: center; gap: 16px;">
           <a href="./subjects.html" style="text-decoration: none; font-size: 20px; color: #03154b;">←</a>
-          <strong>Question 1 of 10</strong>
+          <strong id="practice-question-counter">Question 1 of 10</strong>
         </div>
         <div style="display: flex; align-items: center; gap: 14px;">
           <span id="practice-timer" style="font-weight: 700;">⏱ 15:00</span>
           <button type="button" id="pause-btn" class="btn btn-blue" style="width: auto; padding: 8px 18px; font-size: 14px;">Pause</button>
+          <button type="button" id="focus-mode-toggle" class="btn btn-outline" aria-pressed="true" style="width: auto; padding: 8px 18px; font-size: 14px;">Focus Mode: ON</button>
+          <button type="button" id="bookmark-question-toggle" class="btn btn-outline" aria-pressed="false" style="width: auto; padding: 8px 18px; font-size: 14px;">☆ Bookmark</button>
         </div>
       </header>
+      <p class="focus-mode-note">Web Focus Mode hides distractions on this site and can enter fullscreen; it cannot lock other device apps.</p>
 
       <section class="grid-2" style="align-items: start;">
         <div>
@@ -78,7 +81,7 @@
             </p>
           </article>
 
-          <a href="./quiz-result.html" class="btn btn-blue" style="margin-top: 24px;">Next Question →</a>
+          <a id="quiz-next-action" href="./quiz-result.html" class="btn btn-blue" style="margin-top: 24px;">Submit Quiz</a>
         </div>
       </section>
     </main>
